@@ -1,0 +1,930 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Música Regional</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(180deg,#111827,#0b1020 55%,#070b14);
+  color:#fff;
+  min-height:100vh;
+}
+.wrap{max-width:860px;margin:auto;padding:18px}
+.hero{
+  padding:22px 18px 14px;
+  text-align:center;
+}
+.hero h1{margin:0;font-size:30px}
+.hero p{color:#b8c1d1;margin:8px 0 0}
+.search{
+  margin:16px 0;
+  background:#151c2c;
+  border:1px solid #283146;
+  border-radius:18px;
+  padding:12px;
+  position:sticky;
+  top:8px;
+  z-index:5;
+  backdrop-filter:blur(12px);
+}
+.search input{
+  width:100%;
+  min-height:48px;
+  border:0;
+  outline:0;
+  border-radius:13px;
+  padding:0 15px;
+  font-size:16px;
+  background:#fff;
+  color:#111;
+}
+.playerCard{
+  background:#151c2c;
+  border:1px solid #283146;
+  border-radius:22px;
+  overflow:hidden;
+  margin:16px 0 22px;
+  box-shadow:0 12px 30px rgba(0,0,0,.25);
+}
+.videoBox{
+  aspect-ratio:16/9;
+  background:#05070c;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.videoBox iframe{width:100%;height:100%;border:0}
+.placeholder{text-align:center;color:#aeb8ca;padding:20px}
+.placeholder .playIcon{font-size:54px;margin-bottom:8px}
+.now{padding:14px 16px}
+.now strong{display:block;font-size:18px}
+.now span{color:#aeb8ca;font-size:14px}
+.group{
+  background:#121827;
+  border:1px solid #252e40;
+  border-radius:22px;
+  padding:16px;
+  margin:18px 0;
+}
+.group h2{margin:0 0 13px;font-size:21px}
+.group{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+.group h2{grid-column:1/-1}
+.track{
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-align:left;
+  color:#fff;
+  background:#1c2537;
+  border:1px solid #2e3950;
+  border-radius:16px;
+  padding:10px;
+  min-height:74px;
+  margin:0;
+  box-shadow:0 5px 14px rgba(0,0,0,.12);
+  cursor:pointer;
+}
+.track:active{transform:scale(.99)}
+.thumb{
+  width:42px;height:42px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  background:#303a50;
+  flex:0 0 auto;
+  font-size:18px;
+}
+.meta{min-width:0}
+.meta b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta small{color:#aab5c8}
+.note{
+  color:#91a0b8;
+  font-size:13px;
+  line-height:1.45;
+  margin:18px 5px;
+  text-align:center;
+}
+.hidden{display:none!important}
+
+.searchResults{
+  margin-top:10px;
+  display:none;
+  background:#0f1522;
+  border:1px solid #2a3448;
+  border-radius:14px;
+  overflow:hidden;
+}
+.searchResults.show{display:block}
+.resultItem{
+  width:100%;
+  border:0;
+  background:#151d2b;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  text-align:left;
+  padding:9px;
+  cursor:pointer;
+  border-bottom:1px solid #273145;
+}
+.resultItem:last-child{border-bottom:0}
+.resultItem img,.track img{
+  width:72px;
+  height:46px;
+  border-radius:9px;
+  object-fit:cover;
+  background:#303a50;
+  flex:0 0 auto;
+}
+.resultText{min-width:0}
+.resultText b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resultText small{color:#aab5c8}
+.noResults{padding:14px;color:#aab5c8;text-align:center}
+
+
+@media(max-width:560px){
+  .group{grid-template-columns:1fr}
+  .group h2{grid-column:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>🎵 Música Regional</h1>
+    <p>Busca una canción por su nombre y mírala directamente en la página.</p>
+  </div>
+
+  <div class="search">
+    <input id="search" type="search" placeholder="Buscar por nombre de canción..." aria-label="Buscar por nombre de canción">
+    <div id="searchResults" class="searchResults" aria-live="polite"></div>
+  </div>
+
+  <div class="playerCard">
+    <div class="videoBox" id="videoBox">
+      <div class="placeholder" id="placeholder">
+        <div class="playIcon">▶</div>
+        <div>Selecciona una canción</div>
+      </div>
+    </div>
+    <div class="now">
+      <strong id="nowTitle">Ninguna canción seleccionada</strong>
+      <span id="nowArtist">El video aparecerá aquí</span>
+    </div>
+  </div>
+
+  <section class="group" data-group="Los Tigres del Norte">
+    <h2>Los Tigres del Norte</h2>
+    <button class="track searchable" data-title="La Puerta Negra" data-artist="Los Tigres del Norte" data-search="La Puerta Negra Los Tigres del Norte">
+      <span class="thumb">▶</span><span class="meta"><b>La Puerta Negra</b><small>Los Tigres del Norte</small></span>
+    </button>
+    <button class="track searchable" data-title="Jefe de Jefes" data-artist="Los Tigres del Norte" data-search="Jefe de Jefes Los Tigres del Norte">
+      <span class="thumb">▶</span><span class="meta"><b>Jefe de Jefes</b><small>Los Tigres del Norte</small></span>
+    </button>
+    <button class="track searchable" data-title="La Mesa del Rincón" data-artist="Los Tigres del Norte" data-search="La Mesa del Rincon Los Tigres del Norte">
+      <span class="thumb">▶</span><span class="meta"><b>La Mesa del Rincón</b><small>Los Tigres del Norte</small></span>
+    </button>
+  </section>
+
+  <section class="group" data-group="Mi Banda El Mexicano">
+    <h2>Mi Banda El Mexicano</h2>
+    <button class="track searchable" data-id="FwDZ8fEE8Bc" data-title="Mi Banda El Mexicano" data-artist="Mi Banda El Mexicano" data-search="Mi Banda El Mexicano">
+      <img src="https://i.ytimg.com/vi/FwDZ8fEE8Bc/hqdefault.jpg" alt=""><span class="meta"><b>Mi Banda El Mexicano</b><small>Mi Banda El Mexicano</small></span>
+    </button>
+    <button class="track searchable" data-id="ksaU9NnXnHs" data-title="Mi Banda El Mexicano (Remastered 2025)" data-artist="Mi Banda El Mexicano" data-search="Mi Banda El Mexicano Remastered 2025">
+      <img src="https://i.ytimg.com/vi/ksaU9NnXnHs/hqdefault.jpg" alt=""><span class="meta"><b>Mi Banda El Mexicano (Remastered 2025)</b><small>Mi Banda El Mexicano</small></span>
+    </button>
+  </section>
+
+  <section class="group" data-group="Banda El Recodo">
+    <h2>Banda El Recodo</h2>
+    <button class="track searchable" data-id="peO1y-mBmc4" data-title="No Me Aprovechaste" data-artist="Banda El Recodo" data-search="No Me Aprovechaste Banda El Recodo">
+      <img src="https://i.ytimg.com/vi/peO1y-mBmc4/hqdefault.jpg" alt=""><span class="meta"><b>No Me Aprovechaste</b><small>Banda El Recodo</small></span>
+    </button>
+    <button class="track searchable" data-id="E5qne804wh4" data-title="El Malo Soy Yo" data-artist="Banda El Recodo" data-search="El Malo Soy Yo Banda El Recodo">
+      <img src="https://i.ytimg.com/vi/E5qne804wh4/hqdefault.jpg" alt=""><span class="meta"><b>El Malo Soy Yo</b><small>Banda El Recodo</small></span>
+    </button>
+  </section>
+
+
+  <section class="group" data-group="Los Ángeles Azules">
+    <h2>Los Ángeles Azules</h2>
+    <button class="track searchable" data-id="Qx1isgwJpM8" data-title="Cómo Te Voy a Olvidar" data-artist="Los Ángeles Azules" data-search="Como Te Voy a Olvidar Los Angeles Azules cumbia">
+      <img src="https://i.ytimg.com/vi/Qx1isgwJpM8/hqdefault.jpg" alt=""><span class="meta"><b>Cómo Te Voy a Olvidar</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable" data-id="RFmhqe9hND8" data-title="El Listón de Tu Pelo" data-artist="Los Ángeles Azules" data-search="El Liston de Tu Pelo Los Angeles Azules cumbia">
+      <img src="https://i.ytimg.com/vi/RFmhqe9hND8/hqdefault.jpg" alt=""><span class="meta"><b>El Listón de Tu Pelo</b><small>Los Ángeles Azules</small></span>
+    </button>
+
+    <button class="track searchable" data-id="BokdSWC2R68" data-title="Mis Sentimientos" data-artist="Los Ángeles Azules ft. Ximena Sariñana" data-search="Mis Sentimientos Los Angeles Azules Ximena Sarinana cumbia">
+      <img src="https://i.ytimg.com/vi/BokdSWC2R68/hqdefault.jpg" alt=""><span class="meta"><b>Mis Sentimientos</b><small>Los Ángeles Azules ft. Ximena Sariñana</small></span>
+    </button>
+    <button class="track searchable" data-id="y22w9ObONtQ" data-title="17 Años (En Vivo)" data-artist="Los Ángeles Azules ft. Jay de la Cueva" data-search="17 Anos Los Angeles Azules Jay de la Cueva cumbia">
+      <img src="https://i.ytimg.com/vi/y22w9ObONtQ/hqdefault.jpg" alt=""><span class="meta"><b>17 Años (En Vivo)</b><small>Los Ángeles Azules ft. Jay de la Cueva</small></span>
+    </button>
+  </section>
+
+  <section class="group" data-group="Celso Piña">
+    <h2>Celso Piña</h2>
+    <button class="track searchable" data-id="k0jjy2sUjQ0" data-title="Cumbia Sobre el Río" data-artist="Celso Piña" data-search="Cumbia Sobre el Rio Celso Pina cumbia">
+      <img src="https://i.ytimg.com/vi/k0jjy2sUjQ0/hqdefault.jpg" alt=""><span class="meta"><b>Cumbia Sobre el Río</b><small>Celso Piña</small></span>
+    </button>
+    <button class="track searchable" data-id="9jy0DCE0BfM" data-title="Cumbia Sobre el Río (En Vivo)" data-artist="Celso Piña" data-search="Cumbia Sobre el Rio en vivo Celso Pina">
+      <img src="https://i.ytimg.com/vi/9jy0DCE0BfM/hqdefault.jpg" alt=""><span class="meta"><b>Cumbia Sobre el Río (En Vivo)</b><small>Celso Piña</small></span>
+    </button>
+  </section>
+
+  <section class="group" data-group="La Sonora Dinamita">
+    <h2>La Sonora Dinamita</h2>
+    <button class="track searchable" data-id="GDauBeTPDmA" data-title="Mi Cucu" data-artist="La Sonora Dinamita" data-search="Mi Cucu La Sonora Dinamita cumbia">
+      <img src="https://i.ytimg.com/vi/GDauBeTPDmA/hqdefault.jpg" alt=""><span class="meta"><b>Mi Cucu</b><small>La Sonora Dinamita</small></span>
+    </button>
+  </section>
+
+  <section class="group" data-group="Selena">
+    <h2>Selena</h2>
+    <button class="track searchable" data-id="N3tdl7-puY4" data-title="Como La Flor" data-artist="Selena" data-search="Como La Flor Selena cumbia">
+      <img src="https://i.ytimg.com/vi/N3tdl7-puY4/hqdefault.jpg" alt=""><span class="meta"><b>Como La Flor</b><small>Selena</small></span>
+    </button>
+  </section>
+
+  <section class="group" data-group="Damas Gratis">
+    <h2>Damas Gratis</h2>
+    <button class="track searchable" data-id="Wlub6PFnY8w" data-title="Se Te Ve la Tanga" data-artist="Damas Gratis" data-search="Se Te Ve la Tanga Damas Gratis cumbia villera">
+      <img src="https://i.ytimg.com/vi/Wlub6PFnY8w/hqdefault.jpg" alt=""><span class="meta"><b>Se Te Ve la Tanga</b><small>Damas Gratis</small></span>
+    </button>
+  </section>
+
+
+  <section class="group" data-group="Más cumbias">
+    <h2>Más cumbias</h2>
+    <button class="track searchable" data-id="Zjlw7vOhPwo" data-title="Tiene Espinas el Rosal" data-artist="Grupo Cañaveral" data-search="Tiene Espinas el Rosal Grupo Canaveral cumbia">
+      <img src="https://i.ytimg.com/vi/Zjlw7vOhPwo/hqdefault.jpg" alt=""><span class="meta"><b>Tiene Espinas el Rosal</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable" data-id="Fz4Cfa7mMn0" data-title="Trapeaste Conmigo" data-artist="Grupo Mojado" data-search="Trapeaste Conmigo Grupo Mojado cumbia">
+      <img src="https://i.ytimg.com/vi/Fz4Cfa7mMn0/hqdefault.jpg" alt=""><span class="meta"><b>Trapeaste Conmigo</b><small>Grupo Mojado</small></span>
+    </button>
+    <button class="track searchable" data-id="OU9jkIdknX4" data-title="Muchachita Consentida" data-artist="Rayito Colombiano" data-search="Muchachita Consentida Rayito Colombiano cumbia">
+      <img src="https://i.ytimg.com/vi/OU9jkIdknX4/hqdefault.jpg" alt=""><span class="meta"><b>Muchachita Consentida</b><small>Rayito Colombiano</small></span>
+    </button>
+    <button class="track searchable" data-id="QiF_HVccHIc" data-title="Mi Casa Nueva" data-artist="Los Invasores de Nuevo León" data-search="Mi Casa Nueva Los Invasores de Nuevo Leon">
+      <img src="https://i.ytimg.com/vi/QiF_HVccHIc/hqdefault.jpg" alt=""><span class="meta"><b>Mi Casa Nueva</b><small>Los Invasores de Nuevo León</small></span>
+    </button>
+  </section>
+
+
+  <section class="group" data-group="Más Cumbias">
+    <h2>Más Cumbias</h2>
+    <button class="track searchable extra-song" data-title="Nunca Es Suficiente" data-artist="Los Ángeles Azules" data-search="Nunca Es Suficiente Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Nunca Es Suficiente</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Mi Niña Mujer" data-artist="Los Ángeles Azules" data-search="Mi Niña Mujer Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Mi Niña Mujer</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Entrega de Amor" data-artist="Los Ángeles Azules" data-search="Entrega de Amor Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Entrega de Amor</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Las Maravillas de la Vida" data-artist="Los Ángeles Azules" data-search="Las Maravillas de la Vida Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Las Maravillas de la Vida</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Amor a Primera Vista" data-artist="Los Ángeles Azules" data-search="Amor a Primera Vista Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Amor a Primera Vista</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Cumbia del Infinito" data-artist="Los Ángeles Azules" data-search="La Cumbia del Infinito Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>La Cumbia del Infinito</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Ay Amor" data-artist="Los Ángeles Azules" data-search="Ay Amor Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Ay Amor</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="20 Rosas" data-artist="Los Ángeles Azules" data-search="20 Rosas Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>20 Rosas</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Por el Amor a Mi Madre" data-artist="Los Ángeles Azules" data-search="Por el Amor a Mi Madre Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Por el Amor a Mi Madre</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Otra Noche" data-artist="Los Ángeles Azules" data-search="Otra Noche Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Otra Noche</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Me Haces Falta Tú" data-artist="Los Ángeles Azules" data-search="Me Haces Falta Tú Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Me Haces Falta Tú</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cómo Decirte Adiós" data-artist="Los Ángeles Azules" data-search="Cómo Decirte Adiós Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Cómo Decirte Adiós</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Amor de Mi Vida" data-artist="Los Ángeles Azules" data-search="El Amor de Mi Vida Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>El Amor de Mi Vida</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Perdón, Perdón" data-artist="Los Ángeles Azules" data-search="Perdón, Perdón Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>Perdón, Perdón</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Cumbia Picosa" data-artist="Los Ángeles Azules" data-search="La Cumbia Picosa Los Ángeles Azules">
+      <span class="thumb">▶</span><span class="meta"><b>La Cumbia Picosa</b><small>Los Ángeles Azules</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="No Te Voy a Perdonar" data-artist="Grupo Cañaveral" data-search="No Te Voy a Perdonar Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>No Te Voy a Perdonar</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Echarme al Olvido" data-artist="Grupo Cañaveral" data-search="Echarme al Olvido Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>Echarme al Olvido</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Hasta el Cielo Lloró" data-artist="Grupo Cañaveral" data-search="Hasta el Cielo Lloró Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>Hasta el Cielo Lloró</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Vale la Pena" data-artist="Grupo Cañaveral" data-search="Vale la Pena Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>Vale la Pena</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Nunca Fui Tu Dueño" data-artist="Grupo Cañaveral" data-search="Nunca Fui Tu Dueño Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>Nunca Fui Tu Dueño</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Mala Mujer" data-artist="Grupo Cañaveral" data-search="Mala Mujer Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>Mala Mujer</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="No Mientas Más" data-artist="Grupo Cañaveral" data-search="No Mientas Más Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>No Mientas Más</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia Cañaveral" data-artist="Grupo Cañaveral" data-search="Cumbia Cañaveral Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia Cañaveral</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Parece Que Va a Llover" data-artist="Grupo Cañaveral" data-search="Parece Que Va a Llover Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>Parece Que Va a Llover</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Vuelvo a Sentir" data-artist="Grupo Cañaveral" data-search="Vuelvo a Sentir Grupo Cañaveral">
+      <span class="thumb">▶</span><span class="meta"><b>Vuelvo a Sentir</b><small>Grupo Cañaveral</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Que Nadie Sepa Mi Sufrir" data-artist="La Sonora Dinamita" data-search="Que Nadie Sepa Mi Sufrir La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>Que Nadie Sepa Mi Sufrir</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Oye" data-artist="La Sonora Dinamita" data-search="Oye La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>Oye</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Capullo y Sorullo" data-artist="La Sonora Dinamita" data-search="Capullo y Sorullo La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>Capullo y Sorullo</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Se Me Perdió la Cadenita" data-artist="La Sonora Dinamita" data-search="Se Me Perdió la Cadenita La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>Se Me Perdió la Cadenita</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Escándalo" data-artist="La Sonora Dinamita" data-search="Escándalo La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>Escándalo</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Maruja" data-artist="La Sonora Dinamita" data-search="Maruja La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>Maruja</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Parabólica" data-artist="La Sonora Dinamita" data-search="La Parabólica La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>La Parabólica</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Viejo del Sombrerón" data-artist="La Sonora Dinamita" data-search="El Viejo del Sombrerón La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>El Viejo del Sombrerón</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Carola" data-artist="La Sonora Dinamita" data-search="Carola La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>Carola</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia Barulera" data-artist="La Sonora Dinamita" data-search="Cumbia Barulera La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia Barulera</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="A Mover la Colita" data-artist="La Sonora Dinamita" data-search="A Mover la Colita La Sonora Dinamita">
+      <span class="thumb">▶</span><span class="meta"><b>A Mover la Colita</b><small>La Sonora Dinamita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Qué Nadie Sepa Mi Sufrir" data-artist="Margarita" data-search="Qué Nadie Sepa Mi Sufrir Margarita">
+      <span class="thumb">▶</span><span class="meta"><b>Qué Nadie Sepa Mi Sufrir</b><small>Margarita</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Mi Bombón" data-artist="Margarita La Diosa de la Cumbia" data-search="Mi Bombón Margarita La Diosa de la Cumbia">
+      <span class="thumb">▶</span><span class="meta"><b>Mi Bombón</b><small>Margarita La Diosa de la Cumbia</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Que Bello" data-artist="Sonora Tropicana" data-search="Que Bello Sonora Tropicana">
+      <span class="thumb">▶</span><span class="meta"><b>Que Bello</b><small>Sonora Tropicana</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Hombre Que Yo Amo" data-artist="Sonora Tropicana" data-search="El Hombre Que Yo Amo Sonora Tropicana">
+      <span class="thumb">▶</span><span class="meta"><b>El Hombre Que Yo Amo</b><small>Sonora Tropicana</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Besar Tu Piel" data-artist="Rayito Colombiano" data-search="Besar Tu Piel Rayito Colombiano">
+      <span class="thumb">▶</span><span class="meta"><b>Besar Tu Piel</b><small>Rayito Colombiano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Al Despertar" data-artist="Rayito Colombiano" data-search="Al Despertar Rayito Colombiano">
+      <span class="thumb">▶</span><span class="meta"><b>Al Despertar</b><small>Rayito Colombiano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Se Me Olvidó" data-artist="Rayito Colombiano" data-search="Se Me Olvidó Rayito Colombiano">
+      <span class="thumb">▶</span><span class="meta"><b>Se Me Olvidó</b><small>Rayito Colombiano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Quiero Dormir Cansado" data-artist="Rayito Colombiano" data-search="Quiero Dormir Cansado Rayito Colombiano">
+      <span class="thumb">▶</span><span class="meta"><b>Quiero Dormir Cansado</b><small>Rayito Colombiano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cicatrices" data-artist="Rayito Colombiano" data-search="Cicatrices Rayito Colombiano">
+      <span class="thumb">▶</span><span class="meta"><b>Cicatrices</b><small>Rayito Colombiano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Alucinado" data-artist="Rayito Colombiano" data-search="Alucinado Rayito Colombiano">
+      <span class="thumb">▶</span><span class="meta"><b>Alucinado</b><small>Rayito Colombiano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Lo Haré por Ti" data-artist="Rayito Colombiano" data-search="Lo Haré por Ti Rayito Colombiano">
+      <span class="thumb">▶</span><span class="meta"><b>Lo Haré por Ti</b><small>Rayito Colombiano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Amor Regresa" data-artist="Los Askis" data-search="Amor Regresa Los Askis">
+      <span class="thumb">▶</span><span class="meta"><b>Amor Regresa</b><small>Los Askis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Vienes y Te Vas" data-artist="Los Askis" data-search="Vienes y Te Vas Los Askis">
+      <span class="thumb">▶</span><span class="meta"><b>Vienes y Te Vas</b><small>Los Askis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Amigos Nunca" data-artist="Los Askis" data-search="Amigos Nunca Los Askis">
+      <span class="thumb">▶</span><span class="meta"><b>Amigos Nunca</b><small>Los Askis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia Azteca" data-artist="Los Askis" data-search="Cumbia Azteca Los Askis">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia Azteca</b><small>Los Askis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Desde Lejos" data-artist="Los Askis" data-search="Desde Lejos Los Askis">
+      <span class="thumb">▶</span><span class="meta"><b>Desde Lejos</b><small>Los Askis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Niña Enamorada" data-artist="Los Askis" data-search="Niña Enamorada Los Askis">
+      <span class="thumb">▶</span><span class="meta"><b>Niña Enamorada</b><small>Los Askis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Te Daré una Rosa" data-artist="Los Askis" data-search="Te Daré una Rosa Los Askis">
+      <span class="thumb">▶</span><span class="meta"><b>Te Daré una Rosa</b><small>Los Askis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Adiós Amor" data-artist="Los Askis" data-search="Adiós Amor Los Askis">
+      <span class="thumb">▶</span><span class="meta"><b>Adiós Amor</b><small>Los Askis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Rumba Cha-Cha-Cha" data-artist="Grupo Kual?" data-search="Rumba Cha-Cha-Cha Grupo Kual?">
+      <span class="thumb">▶</span><span class="meta"><b>Rumba Cha-Cha-Cha</b><small>Grupo Kual?</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Rumba Frenesí" data-artist="Grupo Kual?" data-search="Rumba Frenesí Grupo Kual?">
+      <span class="thumb">▶</span><span class="meta"><b>Rumba Frenesí</b><small>Grupo Kual?</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Paso del Gigante" data-artist="Grupo Kual?" data-search="El Paso del Gigante Grupo Kual?">
+      <span class="thumb">▶</span><span class="meta"><b>El Paso del Gigante</b><small>Grupo Kual?</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Negra Caderona" data-artist="Grupo Kual?" data-search="La Negra Caderona Grupo Kual?">
+      <span class="thumb">▶</span><span class="meta"><b>La Negra Caderona</b><small>Grupo Kual?</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Cumbia de la Rumba" data-artist="Grupo Kual?" data-search="La Cumbia de la Rumba Grupo Kual?">
+      <span class="thumb">▶</span><span class="meta"><b>La Cumbia de la Rumba</b><small>Grupo Kual?</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Las Mujeres No Se Acaban" data-artist="Grupo Kual?" data-search="Las Mujeres No Se Acaban Grupo Kual?">
+      <span class="thumb">▶</span><span class="meta"><b>Las Mujeres No Se Acaban</b><small>Grupo Kual?</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Amor Sin Primavera" data-artist="Los Yaguarú" data-search="Amor Sin Primavera Los Yaguarú">
+      <span class="thumb">▶</span><span class="meta"><b>Amor Sin Primavera</b><small>Los Yaguarú</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Vida No Te Vayas" data-artist="Los Yaguarú" data-search="Vida No Te Vayas Los Yaguarú">
+      <span class="thumb">▶</span><span class="meta"><b>Vida No Te Vayas</b><small>Los Yaguarú</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Alma de Acero" data-artist="Los Yaguarú" data-search="Alma de Acero Los Yaguarú">
+      <span class="thumb">▶</span><span class="meta"><b>Alma de Acero</b><small>Los Yaguarú</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Conga y Timbal" data-artist="Los Yaguarú" data-search="Conga y Timbal Los Yaguarú">
+      <span class="thumb">▶</span><span class="meta"><b>Conga y Timbal</b><small>Los Yaguarú</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cómo Decirte Adiós" data-artist="Los Yaguarú" data-search="Cómo Decirte Adiós Los Yaguarú">
+      <span class="thumb">▶</span><span class="meta"><b>Cómo Decirte Adiós</b><small>Los Yaguarú</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Corazoncito Pum Pum" data-artist="Los Yaguarú" data-search="Corazoncito Pum Pum Los Yaguarú">
+      <span class="thumb">▶</span><span class="meta"><b>Corazoncito Pum Pum</b><small>Los Yaguarú</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Todo Me Gusta de Ti" data-artist="Aarón y Su Grupo Ilusión" data-search="Todo Me Gusta de Ti Aarón y Su Grupo Ilusión">
+      <span class="thumb">▶</span><span class="meta"><b>Todo Me Gusta de Ti</b><small>Aarón y Su Grupo Ilusión</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="No Voy a Llorar" data-artist="Aarón y Su Grupo Ilusión" data-search="No Voy a Llorar Aarón y Su Grupo Ilusión">
+      <span class="thumb">▶</span><span class="meta"><b>No Voy a Llorar</b><small>Aarón y Su Grupo Ilusión</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Te Vas" data-artist="Aarón y Su Grupo Ilusión" data-search="Te Vas Aarón y Su Grupo Ilusión">
+      <span class="thumb">▶</span><span class="meta"><b>Te Vas</b><small>Aarón y Su Grupo Ilusión</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Embrujo" data-artist="Aarón y Su Grupo Ilusión" data-search="El Embrujo Aarón y Su Grupo Ilusión">
+      <span class="thumb">▶</span><span class="meta"><b>El Embrujo</b><small>Aarón y Su Grupo Ilusión</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Sin Aire" data-artist="Aarón y Su Grupo Ilusión" data-search="Sin Aire Aarón y Su Grupo Ilusión">
+      <span class="thumb">▶</span><span class="meta"><b>Sin Aire</b><small>Aarón y Su Grupo Ilusión</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Llorar" data-artist="Los Socios del Ritmo" data-search="Llorar Los Socios del Ritmo">
+      <span class="thumb">▶</span><span class="meta"><b>Llorar</b><small>Los Socios del Ritmo</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Vamos a Platicar" data-artist="Los Socios del Ritmo" data-search="Vamos a Platicar Los Socios del Ritmo">
+      <span class="thumb">▶</span><span class="meta"><b>Vamos a Platicar</b><small>Los Socios del Ritmo</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Ojitos Mentirosos" data-artist="Tropicalísimo Apache" data-search="Ojitos Mentirosos Tropicalísimo Apache">
+      <span class="thumb">▶</span><span class="meta"><b>Ojitos Mentirosos</b><small>Tropicalísimo Apache</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Hierba Se Movía" data-artist="Tropicalísimo Apache" data-search="La Hierba Se Movía Tropicalísimo Apache">
+      <span class="thumb">▶</span><span class="meta"><b>La Hierba Se Movía</b><small>Tropicalísimo Apache</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Todo Lo Encuentro en Ti" data-artist="Super Lamas" data-search="Todo Lo Encuentro en Ti Super Lamas">
+      <span class="thumb">▶</span><span class="meta"><b>Todo Lo Encuentro en Ti</b><small>Super Lamas</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Yo Quiero Chupar" data-artist="Super Lamas" data-search="Yo Quiero Chupar Super Lamas">
+      <span class="thumb">▶</span><span class="meta"><b>Yo Quiero Chupar</b><small>Super Lamas</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Pelusa" data-artist="Super Lamas" data-search="La Pelusa Super Lamas">
+      <span class="thumb">▶</span><span class="meta"><b>La Pelusa</b><small>Super Lamas</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia de la Cerveza" data-artist="Grupo Soñador" data-search="Cumbia de la Cerveza Grupo Soñador">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia de la Cerveza</b><small>Grupo Soñador</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Donde Estarás" data-artist="ICC" data-search="Donde Estarás ICC">
+      <span class="thumb">▶</span><span class="meta"><b>Donde Estarás</b><small>ICC</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Que Te Vaya Bien" data-artist="Grupo Jalado" data-search="Que Te Vaya Bien Grupo Jalado">
+      <span class="thumb">▶</span><span class="meta"><b>Que Te Vaya Bien</b><small>Grupo Jalado</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Final de Nuestra Historia" data-artist="Grupo Quintanna" data-search="El Final de Nuestra Historia Grupo Quintanna">
+      <span class="thumb">▶</span><span class="meta"><b>El Final de Nuestra Historia</b><small>Grupo Quintanna</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Corazón Solitario" data-artist="Alberto Pedraza" data-search="Corazón Solitario Alberto Pedraza">
+      <span class="thumb">▶</span><span class="meta"><b>Corazón Solitario</b><small>Alberto Pedraza</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia Gabacha" data-artist="Alberto Pedraza" data-search="Cumbia Gabacha Alberto Pedraza">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia Gabacha</b><small>Alberto Pedraza</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia Sampuesana" data-artist="Aniceto Molina" data-search="Cumbia Sampuesana Aniceto Molina">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia Sampuesana</b><small>Aniceto Molina</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Diario de un Borracho" data-artist="Aniceto Molina" data-search="El Diario de un Borracho Aniceto Molina">
+      <span class="thumb">▶</span><span class="meta"><b>El Diario de un Borracho</b><small>Aniceto Molina</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Burrita" data-artist="Aniceto Molina" data-search="La Burrita Aniceto Molina">
+      <span class="thumb">▶</span><span class="meta"><b>La Burrita</b><small>Aniceto Molina</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Juana la Cubana" data-artist="Fito Olivares" data-search="Juana la Cubana Fito Olivares">
+      <span class="thumb">▶</span><span class="meta"><b>Juana la Cubana</b><small>Fito Olivares</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Colesterol" data-artist="Fito Olivares" data-search="El Colesterol Fito Olivares">
+      <span class="thumb">▶</span><span class="meta"><b>El Colesterol</b><small>Fito Olivares</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Gallina" data-artist="Fito Olivares" data-search="La Gallina Fito Olivares">
+      <span class="thumb">▶</span><span class="meta"><b>La Gallina</b><small>Fito Olivares</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Cobra" data-artist="Fito Olivares" data-search="La Cobra Fito Olivares">
+      <span class="thumb">▶</span><span class="meta"><b>La Cobra</b><small>Fito Olivares</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Agua de Melón" data-artist="Fito Olivares" data-search="Agua de Melón Fito Olivares">
+      <span class="thumb">▶</span><span class="meta"><b>Agua de Melón</b><small>Fito Olivares</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Bidi Bidi Bom Bom" data-artist="Selena" data-search="Bidi Bidi Bom Bom Selena">
+      <span class="thumb">▶</span><span class="meta"><b>Bidi Bidi Bom Bom</b><small>Selena</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Techno Cumbia" data-artist="Selena" data-search="Techno Cumbia Selena">
+      <span class="thumb">▶</span><span class="meta"><b>Techno Cumbia</b><small>Selena</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Carcacha" data-artist="Selena" data-search="La Carcacha Selena">
+      <span class="thumb">▶</span><span class="meta"><b>La Carcacha</b><small>Selena</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Fotos y Recuerdos" data-artist="Selena" data-search="Fotos y Recuerdos Selena">
+      <span class="thumb">▶</span><span class="meta"><b>Fotos y Recuerdos</b><small>Selena</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Chico del Apartamento 512" data-artist="Selena" data-search="El Chico del Apartamento 512 Selena">
+      <span class="thumb">▶</span><span class="meta"><b>El Chico del Apartamento 512</b><small>Selena</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Amor Prohibido" data-artist="Selena" data-search="Amor Prohibido Selena">
+      <span class="thumb">▶</span><span class="meta"><b>Amor Prohibido</b><small>Selena</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia Poder" data-artist="Celso Piña" data-search="Cumbia Poder Celso Piña">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia Poder</b><small>Celso Piña</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Reina de Cumbias" data-artist="Celso Piña" data-search="Reina de Cumbias Celso Piña">
+      <span class="thumb">▶</span><span class="meta"><b>Reina de Cumbias</b><small>Celso Piña</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Aunque No Sea Conmigo" data-artist="Celso Piña" data-search="Aunque No Sea Conmigo Celso Piña">
+      <span class="thumb">▶</span><span class="meta"><b>Aunque No Sea Conmigo</b><small>Celso Piña</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia de la Paz" data-artist="Celso Piña" data-search="Cumbia de la Paz Celso Piña">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia de la Paz</b><small>Celso Piña</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Oye Mujer" data-artist="Raymix" data-search="Oye Mujer Raymix">
+      <span class="thumb">▶</span><span class="meta"><b>Oye Mujer</b><small>Raymix</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Tú y Yo" data-artist="Raymix" data-search="Tú y Yo Raymix">
+      <span class="thumb">▶</span><span class="meta"><b>Tú y Yo</b><small>Raymix</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Primer Beso" data-artist="Raymix" data-search="Primer Beso Raymix">
+      <span class="thumb">▶</span><span class="meta"><b>Primer Beso</b><small>Raymix</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Na Na Na (Dulce Niña)" data-artist="Kumbia Kings" data-search="Na Na Na (Dulce Niña) Kumbia Kings">
+      <span class="thumb">▶</span><span class="meta"><b>Na Na Na (Dulce Niña)</b><small>Kumbia Kings</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Sabes a Chocolate" data-artist="Kumbia Kings" data-search="Sabes a Chocolate Kumbia Kings">
+      <span class="thumb">▶</span><span class="meta"><b>Sabes a Chocolate</b><small>Kumbia Kings</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Boom Boom" data-artist="Kumbia Kings" data-search="Boom Boom Kumbia Kings">
+      <span class="thumb">▶</span><span class="meta"><b>Boom Boom</b><small>Kumbia Kings</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Fuego" data-artist="Kumbia Kings" data-search="Fuego Kumbia Kings">
+      <span class="thumb">▶</span><span class="meta"><b>Fuego</b><small>Kumbia Kings</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Desde Que No Estás Aquí" data-artist="Kumbia Kings" data-search="Desde Que No Estás Aquí Kumbia Kings">
+      <span class="thumb">▶</span><span class="meta"><b>Desde Que No Estás Aquí</b><small>Kumbia Kings</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Los Dueños del Pabellón" data-artist="Damas Gratis" data-search="Los Dueños del Pabellón Damas Gratis">
+      <span class="thumb">▶</span><span class="meta"><b>Los Dueños del Pabellón</b><small>Damas Gratis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Laura" data-artist="Damas Gratis" data-search="Laura Damas Gratis">
+      <span class="thumb">▶</span><span class="meta"><b>Laura</b><small>Damas Gratis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Me Vas a Extrañar" data-artist="Damas Gratis" data-search="Me Vas a Extrañar Damas Gratis">
+      <span class="thumb">▶</span><span class="meta"><b>Me Vas a Extrañar</b><small>Damas Gratis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="No Te Creas Tan Importante" data-artist="Damas Gratis" data-search="No Te Creas Tan Importante Damas Gratis">
+      <span class="thumb">▶</span><span class="meta"><b>No Te Creas Tan Importante</b><small>Damas Gratis</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Motor y Motivo" data-artist="Grupo 5" data-search="Motor y Motivo Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Motor y Motivo</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Apostemos Que Me Caso" data-artist="Grupo 5" data-search="Apostemos Que Me Caso Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Apostemos Que Me Caso</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Qué Pena" data-artist="Grupo 5" data-search="Qué Pena Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Qué Pena</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cambio Mi Corazón" data-artist="Grupo 5" data-search="Cambio Mi Corazón Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Cambio Mi Corazón</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Amor Vuelve" data-artist="Grupo 5" data-search="Amor Vuelve Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Amor Vuelve</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Que Levante la Mano" data-artist="Grupo 5" data-search="Que Levante la Mano Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Que Levante la Mano</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Tomar Para Olvidar" data-artist="Grupo 5" data-search="Tomar Para Olvidar Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Tomar Para Olvidar</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Mix Valentina" data-artist="Grupo 5" data-search="Mix Valentina Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Mix Valentina</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Olvídate de Mí" data-artist="Grupo 5" data-search="Olvídate de Mí Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Olvídate de Mí</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Parranda la Negrita" data-artist="Grupo 5" data-search="Parranda la Negrita Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Parranda la Negrita</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Mix Zúmbalo" data-artist="Grupo 5" data-search="Mix Zúmbalo Grupo 5">
+      <span class="thumb">▶</span><span class="meta"><b>Mix Zúmbalo</b><small>Grupo 5</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Te Vas" data-artist="Corazón Serrano" data-search="Te Vas Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Te Vas</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Mix Morena" data-artist="Corazón Serrano" data-search="Mix Morena Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Mix Morena</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Hasta la Raíz" data-artist="Corazón Serrano" data-search="Hasta la Raíz Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Hasta la Raíz</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Heridas de Amor" data-artist="Corazón Serrano" data-search="Heridas de Amor Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Heridas de Amor</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Díganle" data-artist="Corazón Serrano" data-search="Díganle Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Díganle</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Tu Ausencia" data-artist="Corazón Serrano" data-search="Tu Ausencia Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Tu Ausencia</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="No Eres Único" data-artist="Corazón Serrano" data-search="No Eres Único Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>No Eres Único</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Olvídame" data-artist="Corazón Serrano" data-search="Olvídame Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Olvídame</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Vete" data-artist="Corazón Serrano" data-search="Vete Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Vete</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Estúpido" data-artist="Corazón Serrano" data-search="El Estúpido Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>El Estúpido</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Mix Pintura Roja" data-artist="Corazón Serrano" data-search="Mix Pintura Roja Corazón Serrano">
+      <span class="thumb">▶</span><span class="meta"><b>Mix Pintura Roja</b><small>Corazón Serrano</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cariñito" data-artist="Los Hijos del Sol" data-search="Cariñito Los Hijos del Sol">
+      <span class="thumb">▶</span><span class="meta"><b>Cariñito</b><small>Los Hijos del Sol</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cariñito" data-artist="Bareto" data-search="Cariñito Bareto">
+      <span class="thumb">▶</span><span class="meta"><b>Cariñito</b><small>Bareto</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Elsa" data-artist="Los Destellos" data-search="Elsa Los Destellos">
+      <span class="thumb">▶</span><span class="meta"><b>Elsa</b><small>Los Destellos</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Muchachita Celosa" data-artist="Los Destellos" data-search="Muchachita Celosa Los Destellos">
+      <span class="thumb">▶</span><span class="meta"><b>Muchachita Celosa</b><small>Los Destellos</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Para Elisa" data-artist="Los Destellos" data-search="Para Elisa Los Destellos">
+      <span class="thumb">▶</span><span class="meta"><b>Para Elisa</b><small>Los Destellos</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Colegiala" data-artist="Rodolfo y Su Típica RA7" data-search="La Colegiala Rodolfo y Su Típica RA7">
+      <span class="thumb">▶</span><span class="meta"><b>La Colegiala</b><small>Rodolfo y Su Típica RA7</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Tabaco y Ron" data-artist="Rodolfo y Su Típica RA7" data-search="Tabaco y Ron Rodolfo y Su Típica RA7">
+      <span class="thumb">▶</span><span class="meta"><b>Tabaco y Ron</b><small>Rodolfo y Su Típica RA7</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Pollera Colorá" data-artist="Wilson Choperena" data-search="La Pollera Colorá Wilson Choperena">
+      <span class="thumb">▶</span><span class="meta"><b>La Pollera Colorá</b><small>Wilson Choperena</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Piragua" data-artist="Gabriel Romero" data-search="La Piragua Gabriel Romero">
+      <span class="thumb">▶</span><span class="meta"><b>La Piragua</b><small>Gabriel Romero</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Subienda" data-artist="Gabriel Romero" data-search="La Subienda Gabriel Romero">
+      <span class="thumb">▶</span><span class="meta"><b>La Subienda</b><small>Gabriel Romero</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Cumbia Cienaguera" data-artist="Alberto Pacheco" data-search="La Cumbia Cienaguera Alberto Pacheco">
+      <span class="thumb">▶</span><span class="meta"><b>La Cumbia Cienaguera</b><small>Alberto Pacheco</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Sampuesana" data-artist="Andrés Landero" data-search="La Sampuesana Andrés Landero">
+      <span class="thumb">▶</span><span class="meta"><b>La Sampuesana</b><small>Andrés Landero</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Pava Congona" data-artist="Andrés Landero" data-search="La Pava Congona Andrés Landero">
+      <span class="thumb">▶</span><span class="meta"><b>La Pava Congona</b><small>Andrés Landero</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia Campesina" data-artist="Los Corraleros de Majagual" data-search="Cumbia Campesina Los Corraleros de Majagual">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia Campesina</b><small>Los Corraleros de Majagual</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Burrita" data-artist="Los Corraleros de Majagual" data-search="La Burrita Los Corraleros de Majagual">
+      <span class="thumb">▶</span><span class="meta"><b>La Burrita</b><small>Los Corraleros de Majagual</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Palma de Coco" data-artist="Los Corraleros de Majagual" data-search="La Palma de Coco Los Corraleros de Majagual">
+      <span class="thumb">▶</span><span class="meta"><b>La Palma de Coco</b><small>Los Corraleros de Majagual</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Múcura" data-artist="Los Wawancó" data-search="La Múcura Los Wawancó">
+      <span class="thumb">▶</span><span class="meta"><b>La Múcura</b><small>Los Wawancó</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Villa Cariño" data-artist="Los Wawancó" data-search="Villa Cariño Los Wawancó">
+      <span class="thumb">▶</span><span class="meta"><b>Villa Cariño</b><small>Los Wawancó</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Cosecha de Mujeres" data-artist="Los Wawancó" data-search="La Cosecha de Mujeres Los Wawancó">
+      <span class="thumb">▶</span><span class="meta"><b>La Cosecha de Mujeres</b><small>Los Wawancó</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Danza de los Mirlos" data-artist="Los Mirlos" data-search="La Danza de los Mirlos Los Mirlos">
+      <span class="thumb">▶</span><span class="meta"><b>La Danza de los Mirlos</b><small>Los Mirlos</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Sonido Amazónico" data-artist="Los Mirlos" data-search="Sonido Amazónico Los Mirlos">
+      <span class="thumb">▶</span><span class="meta"><b>Sonido Amazónico</b><small>Los Mirlos</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Eres Mentirosa" data-artist="Los Mirlos" data-search="Eres Mentirosa Los Mirlos">
+      <span class="thumb">▶</span><span class="meta"><b>Eres Mentirosa</b><small>Los Mirlos</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Cumbia de los Pajaritos" data-artist="Los Mirlos" data-search="La Cumbia de los Pajaritos Los Mirlos">
+      <span class="thumb">▶</span><span class="meta"><b>La Cumbia de los Pajaritos</b><small>Los Mirlos</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Ya Se Ha Muerto Mi Abuelo" data-artist="Juaneco y Su Combo" data-search="Ya Se Ha Muerto Mi Abuelo Juaneco y Su Combo">
+      <span class="thumb">▶</span><span class="meta"><b>Ya Se Ha Muerto Mi Abuelo</b><small>Juaneco y Su Combo</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Mujer Hilandera" data-artist="Juaneco y Su Combo" data-search="Mujer Hilandera Juaneco y Su Combo">
+      <span class="thumb">▶</span><span class="meta"><b>Mujer Hilandera</b><small>Juaneco y Su Combo</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Vacilando Con Ayahuasca" data-artist="Juaneco y Su Combo" data-search="Vacilando Con Ayahuasca Juaneco y Su Combo">
+      <span class="thumb">▶</span><span class="meta"><b>Vacilando Con Ayahuasca</b><small>Juaneco y Su Combo</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cariñito" data-artist="Hijos del Sol" data-search="Cariñito Hijos del Sol">
+      <span class="thumb">▶</span><span class="meta"><b>Cariñito</b><small>Hijos del Sol</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia Sobre el Mar" data-artist="Quantic y Flowering Inferno" data-search="Cumbia Sobre el Mar Quantic y Flowering Inferno">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia Sobre el Mar</b><small>Quantic y Flowering Inferno</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia del Monte" data-artist="Quantic y Flowering Inferno" data-search="Cumbia del Monte Quantic y Flowering Inferno">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia del Monte</b><small>Quantic y Flowering Inferno</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="La Cumbia del Mole" data-artist="Lila Downs" data-search="La Cumbia del Mole Lila Downs">
+      <span class="thumb">▶</span><span class="meta"><b>La Cumbia del Mole</b><small>Lila Downs</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia de la Paz" data-artist="Panteón Rococó" data-search="Cumbia de la Paz Panteón Rococó">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia de la Paz</b><small>Panteón Rococó</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Cumbia del Olvido" data-artist="La Delio Valdez" data-search="Cumbia del Olvido La Delio Valdez">
+      <span class="thumb">▶</span><span class="meta"><b>Cumbia del Olvido</b><small>La Delio Valdez</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Inocente" data-artist="La Delio Valdez" data-search="Inocente La Delio Valdez">
+      <span class="thumb">▶</span><span class="meta"><b>Inocente</b><small>La Delio Valdez</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Negra Ron y Velas" data-artist="La Delio Valdez" data-search="Negra Ron y Velas La Delio Valdez">
+      <span class="thumb">▶</span><span class="meta"><b>Negra Ron y Velas</b><small>La Delio Valdez</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Paisaje" data-artist="Gilda" data-search="Paisaje Gilda">
+      <span class="thumb">▶</span><span class="meta"><b>Paisaje</b><small>Gilda</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="No Me Arrepiento de Este Amor" data-artist="Gilda" data-search="No Me Arrepiento de Este Amor Gilda">
+      <span class="thumb">▶</span><span class="meta"><b>No Me Arrepiento de Este Amor</b><small>Gilda</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Corazón Valiente" data-artist="Gilda" data-search="Corazón Valiente Gilda">
+      <span class="thumb">▶</span><span class="meta"><b>Corazón Valiente</b><small>Gilda</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Fuiste" data-artist="Gilda" data-search="Fuiste Gilda">
+      <span class="thumb">▶</span><span class="meta"><b>Fuiste</b><small>Gilda</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Bombón Asesino" data-artist="Los Palmeras" data-search="Bombón Asesino Los Palmeras">
+      <span class="thumb">▶</span><span class="meta"><b>Bombón Asesino</b><small>Los Palmeras</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="El Embrujo" data-artist="Los Palmeras" data-search="El Embrujo Los Palmeras">
+      <span class="thumb">▶</span><span class="meta"><b>El Embrujo</b><small>Los Palmeras</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Soy Sabalero" data-artist="Los Palmeras" data-search="Soy Sabalero Los Palmeras">
+      <span class="thumb">▶</span><span class="meta"><b>Soy Sabalero</b><small>Los Palmeras</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Perra" data-artist="Los Palmeras" data-search="Perra Los Palmeras">
+      <span class="thumb">▶</span><span class="meta"><b>Perra</b><small>Los Palmeras</small></span>
+    </button>
+    <button class="track searchable extra-song" data-title="Olvídala" data-artist="Los Palmeras" data-search="Olvídala Los Palmeras">
+      <span class="thumb">▶</span><span class="meta"><b>Olvídala</b><small>Los Palmeras</small></span>
+    </button>
+  </section>
+
+  <div class="note">
+    Los videos se reproducen desde YouTube dentro de esta misma página. Si algún video no permite reproducción incrustada, YouTube puede pedir abrirlo directamente.
+  </div>
+</div>
+
+<script>
+(()=>{
+ const search=document.getElementById('search');
+ const box=document.getElementById('videoBox');
+ const nowTitle=document.getElementById('nowTitle');
+ const nowArtist=document.getElementById('nowArtist');
+
+ function play(btn){
+   const title=btn.dataset.title;
+   const artist=btn.dataset.artist;
+   const id=btn.dataset.id;
+   box.innerHTML='';
+   if(id){
+     const f=document.createElement('iframe');
+     f.src='https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1';
+     f.title=title;
+     f.allow='autoplay; encrypted-media; picture-in-picture';
+     f.allowFullscreen=true;
+     box.appendChild(f);
+   }else{
+     const q=encodeURIComponent(title+' '+artist+' official');
+     const url='https://www.youtube.com/results?search_query='+encodeURIComponent(title+' '+artist);
+     box.innerHTML='<div class="placeholder"><div class="playIcon">🔎</div><div style="font-weight:700">'+title+'</div><div style="margin-top:6px">'+artist+'</div><a href="'+url+'" target="_blank" rel="noopener" style="display:inline-flex;margin-top:14px;min-height:44px;align-items:center;padding:0 16px;border-radius:999px;background:#fff;color:#111;text-decoration:none;font-weight:700">Buscar video en YouTube</a></div>';
+   }
+   nowTitle.textContent=title;
+   nowArtist.textContent=artist;
+   box.scrollIntoView({behavior:'smooth',block:'center'});
+ }
+
+ document.querySelectorAll('.track').forEach(btn=>btn.addEventListener('click',()=>play(btn)));
+
+ const results=document.getElementById('searchResults');
+
+ function thumbFor(btn){
+   const id=btn.dataset.id;
+   return id ? 'https://i.ytimg.com/vi/'+id+'/hqdefault.jpg' : '';
+ }
+
+ function updateSearch(){
+   const q=search.value.trim().toLowerCase();
+   const songs=[...document.querySelectorAll('.searchable')];
+   songs.forEach(el=>{
+     const hay=(el.dataset.title||'').toLowerCase();
+     el.classList.toggle('hidden',q && !hay.includes(q));
+   });
+   document.querySelectorAll('.group').forEach(group=>{
+     const any=[...group.querySelectorAll('.searchable')].some(el=>!el.classList.contains('hidden'));
+     group.classList.toggle('hidden',q && !any);
+   });
+
+   results.innerHTML='';
+   if(!q){
+     results.classList.remove('show');
+     return;
+   }
+
+   const matches=songs.filter(el=>(el.dataset.title||'').toLowerCase().includes(q)).slice(0,20);
+   results.classList.add('show');
+
+   if(!matches.length){
+     results.innerHTML='<div class="noResults">No encontré canciones con ese nombre.</div>';
+     return;
+   }
+
+   matches.forEach(song=>{
+     const b=document.createElement('button');
+     b.type='button';
+     b.className='resultItem';
+
+     const img=document.createElement('img');
+     const src=thumbFor(song);
+     if(src) img.src=src;
+     img.alt='Miniatura de '+song.dataset.title;
+
+     const text=document.createElement('span');
+     text.className='resultText';
+     const strong=document.createElement('b');
+     strong.textContent=song.dataset.title;
+     const small=document.createElement('small');
+     small.textContent=song.dataset.artist;
+     text.append(strong,small);
+     b.append(img,text);
+
+     b.addEventListener('click',()=>{
+       play(song);
+       search.value='';
+       updateSearch();
+     });
+     results.appendChild(b);
+   });
+ }
+
+ search.addEventListener('input',updateSearch);
+})();
+</script>
+</body>
+</html>
